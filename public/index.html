@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meow-Lingo</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect x='1' width='2' height='2' fill='%23ff9f1c'/%3E%3Crect x='5' width='2' height='2' fill='%23ff9f1c'/%3E%3Crect y='1' width='8' height='6' fill='%23ff9f1c'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%231b1036'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%231b1036'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="logo">
+      <h1>MEOW-LINGO</h1>
+      <span id="logo-cat"></span>
+    </div>
+    <label class="lang-picker" title="Language you are learning">
+      <span id="flag"></span>
+      <span class="sr-only">Language you are learning</span>
+      <select id="language"></select>
+    </label>
+    <div class="stats">
+    <div class="hearts" id="hearts" title="Hearts: lost on rough attempts, regained on great ones and over time"></div>
+    <div class="coins" title="Coins"><span id="coin-icon"></span><span id="coins">0</span></div>
+    <div class="level-meter" title="Experience">
+      <div class="lv">Lv. <span id="player-level">1</span> <span class="subtle" id="xp-text"></span></div>
+      <div class="xpbar"><div id="xp-fill"></div></div>
+    </div>
+    <button class="icon-btn" id="settings-btn" aria-label="Settings" title="Settings"></button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden" role="status"></div>
+
+  <nav class="skills" role="tablist" aria-label="Choose a skill">
+    <button class="skill-card writing" role="tab" data-skill="writing" aria-controls="panel-writing">
+      <span data-icon="pencil"></span><span>Writing<small>Type it, get corrections</small></span>
+    </button>
+    <button class="skill-card speaking" role="tab" data-skill="speaking" aria-controls="panel-speaking">
+      <span data-icon="mic"></span><span>Speaking<small>Record, get feedback</small></span>
+    </button>
+    <button class="skill-card listening" role="tab" data-skill="listening" aria-controls="panel-listening">
+      <span data-icon="headphones"></span><span>Listening<small>Listen, answer, translate</small></span>
+    </button>
+  </nav>
+
+  <main>
+    <!-- ================= WRITING ================= -->
+    <section class="panel writing" id="panel-writing" role="tabpanel">
+      <div class="panel-head">
+        <h2>Writing: type it!</h2>
+        <div class="level-slot"></div>
+      </div>
+      <div class="panel-body">
+        <div class="col">
+          <div class="label-row">
+            <span class="label">Topic:</span>
+            <button type="button" class="mini-btn" id="w-new-topic"><span data-icon="dice" data-scale="2"></span>New topic</button>
+          </div>
+          <div class="box prompt-box" id="w-topic"></div>
+          <label class="sr-only" for="w-text">Your text</label>
+          <textarea id="w-text" data-target-lang class="pixel-input" rows="9" maxlength="3000" spellcheck="false"></textarea>
+          <div class="hint"><span>Ctrl + Enter to check</span><span><span id="w-count">0</span>/3000</span></div>
+          <button type="button" class="big-btn" id="w-check">CHECK</button>
+        </div>
+        <div class="col">
+          <div class="label-row">
+            <span class="label">Corrections:</span>
+            <button type="button" class="mini-btn hidden" id="w-copy">Copy corrected text</button>
+          </div>
+          <div class="result-box empty" id="w-result" data-target-lang aria-live="polite">Your text with corrections will appear here.</div>
+          <ul class="issue-list" id="w-mistakes"></ul>
+          <div class="cat-row" id="w-cat"><div class="cat"></div><div class="bubble"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SPEAKING ================= -->
+    <section class="panel speaking hidden" id="panel-speaking" role="tabpanel">
+      <div class="panel-head">
+        <h2>Speak up!</h2>
+        <div class="level-slot"></div>
+      </div>
+      <div class="panel-body">
+        <div class="col">
+          <div class="seg" id="s-mode">
+            <button type="button" data-value="phrase">Say a phrase</button>
+            <button type="button" data-value="free">Free talk</button>
+          </div>
+          <div class="label-row">
+            <span class="label" id="s-target-label">Say the phrase:</span>
+            <div class="btn-row">
+              <button type="button" class="mini-btn" id="s-listen" title="Hear it"><span data-icon="speaker" data-scale="2"></span>Hear it</button>
+              <button type="button" class="mini-btn" id="s-new"><span data-icon="dice" data-scale="2"></span>New</button>
+              <button type="button" class="mini-btn" id="s-edit"><span data-icon="edit" data-scale="2"></span>Own</button>
+            </div>
+          </div>
+          <div class="box prompt-box" id="s-target"></div>
+          <input class="pixel-input phrase-input hidden" id="s-target-input" data-target-lang maxlength="300" aria-label="Your own phrase">
+          <button type="button" class="big-btn red" id="s-speak"><span data-icon="mic" data-color="#ffffff"></span><span class="txt">SPEAK</span></button>
+          <div class="wave" id="s-wave" aria-hidden="true"></div>
+          <div class="status-line" id="s-status" aria-live="polite"></div>
+          <div class="btn-row" style="justify-content:center">
+            <button type="button" class="mini-btn" id="s-playback" disabled><span data-icon="play" data-scale="2"></span>My recording</button>
+          </div>
+        </div>
+        <div class="col">
+          <span class="label">Recognized:</span>
+          <div class="result-box empty" id="s-recognized" data-target-lang aria-live="polite">What you said will appear here, with mistakes underlined.</div>
+          <ul class="issue-list" id="s-issues"></ul>
+          <div id="s-sounds-wrap" class="hidden">
+            <span class="label">Pronunciation:</span>
+            <div class="meter-list" id="s-sounds"></div>
+          </div>
+          <div id="s-badges"></div>
+          <div class="cat-row" id="s-cat"><div class="cat"></div><div class="bubble"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LISTENING ================= -->
+    <section class="panel listening hidden" id="panel-listening" role="tabpanel">
+      <div class="panel-head">
+        <h2>Listen and answer</h2>
+        <div class="level-slot"></div>
+      </div>
+      <div class="panel-body">
+        <div class="col">
+          <div class="label-row">
+            <span class="story-title" id="l-title" data-target-lang>No text yet</span>
+            <button type="button" class="mini-btn" id="l-new"><span data-icon="dice" data-scale="2"></span>New text</button>
+          </div>
+          <div class="player">
+            <button type="button" class="play-btn" id="l-play" aria-label="Play" disabled></button>
+            <div class="track">
+              <div class="progress" id="l-progress" title="Click to jump"><div></div></div>
+              <div class="track-meta">
+                <span id="l-time">0:00 / 0:00</span>
+                <div class="seg speed" id="l-speed" aria-label="Speed">
+                  <button type="button" data-value="0.7">0.7×</button>
+                  <button type="button" data-value="0.85">0.85×</button>
+                  <button type="button" data-value="1">1×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="label-row">
+            <button type="button" class="mini-btn" id="l-show" disabled>Show text</button>
+            <span class="subtle" id="l-voice"></span>
+          </div>
+          <div class="box transcript hidden" id="l-transcript"><div id="l-text" data-target-lang></div><div class="romanization hidden" id="l-roman"></div></div>
+          <div class="seg" id="l-mode">
+            <button type="button" data-value="questions">Questions</button>
+            <button type="button" data-value="translate">Translate</button>
+          </div>
+          <form id="l-questions" class="questions" autocomplete="off"></form>
+          <div id="l-translate" class="col hidden">
+            <label class="label-row">
+              <span class="label">Translate into:</span>
+              <select class="select" id="l-target-lang"></select>
+            </label>
+            <textarea class="pixel-input" id="l-translation" rows="6" maxlength="3000" placeholder="Write your translation here..."></textarea>
+          </div>
+          <button type="button" class="big-btn" id="l-check" disabled>CHECK</button>
+        </div>
+        <div class="col">
+          <span class="label">Results:</span>
+          <div id="l-results" aria-live="polite"><div class="result-box empty">Listen to the text, then answer or translate.</div></div>
+          <div class="cat-row" id="l-cat"><div class="cat"></div><div class="bubble"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="settings">
+  <div class="panel-head"><h2>Settings</h2></div>
+  <form method="dialog">
+    <label>Explanations & questions in
+      <select class="select" id="set-native"></select>
+    </label>
+    <label>Voice for <span id="set-voice-lang"></span>
+      <select class="select" id="set-voice"></select>
+    </label>
+    <div class="subtle" id="set-voice-hint"></div>
+    <div class="row">
+      <button type="button" class="mini-btn" id="set-reset">Reset progress</button>
+      <button class="mini-btn" value="close">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast hidden" role="alert"></div>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
